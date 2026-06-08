@@ -1,0 +1,61 @@
+from flask import Flask, request
+
+app = Flask(__name__)
+
+memory = []
+
+@app.route("/", methods=["GET", "POST"])
+def home():
+    response = ""
+
+    if request.method == "POST":
+        user = request.form["message"]
+
+        memory.append(f"You: {user}")
+
+        text = user.lower()
+
+        if "hello" in text or "hi" in text:
+            response = "👋 Hello human!"
+        elif "how are you" in text:
+            response = "🤖 Running on caffeine-free electricity."
+        elif "joke" in text:
+            response = "Why do programmers prefer dark mode? Because light attracts bugs. 🐛"
+        else:
+            response = f"🤔 You said: {user}"
+
+        memory.append(f"Bot: {response}")
+
+    chat = "<br>".join(memory)
+
+    return f"""
+    <html>
+    <body style="
+        background:#202123;
+        color:white;
+        font-family:Arial;
+        max-width:800px;
+        margin:auto;
+        padding:20px;">
+        
+        <h1>🤖 My AI Bot</h1>
+
+        <div style="
+            background:#343541;
+            padding:15px;
+            border-radius:10px;
+            min-height:300px;">
+            {chat}
+        </div>
+
+        <form method="POST">
+            <input name="message"
+                   style="width:80%;padding:10px;">
+            <button>Send</button>
+        </form>
+
+    </body>
+    </html>
+    """
+
+app.run(host="0.0.0.0", port=3000)
